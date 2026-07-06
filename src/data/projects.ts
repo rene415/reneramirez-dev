@@ -34,8 +34,17 @@ export const projects: Project[] = [
     blurb:
       'Photography learning studio. Static site on a self-hosted container, git-deployed behind Cloudflare.',
   },
+  {
+    id: 'chip-stack',
+    name: 'Chip Stack',
+    role: 'Design · dev · deploy',
+    year: '2026 — ongoing',
+    url: 'https://poker.reneramirez.me',
+    displayUrl: 'poker.reneramirez.me',
+    blurb:
+      'Poker companion app for the table. Self-hosted container, git-deployed behind Cloudflare.',
+  },
   // Reserved slots — fill them in when sites are ready. Just replace
   // `placeholder: true` with the same shape as the first entry.
-  { id: 'placeholder-3', placeholder: true },
   { id: 'placeholder-4', placeholder: true },
 ];
