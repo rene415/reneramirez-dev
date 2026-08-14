@@ -28,7 +28,7 @@ export type SkillGroup = {
 };
 
 // ── Resume summary, rewritten in your voice ──────────────────
-export const summary = `By day I'm a System Administrator at Mattson Technology in Fremont — automating the boring stuff, locking down endpoints across 5 countries, and keeping the team from drowning in repetitive tickets. Got here by way of five years in IT: starting on the wire in Vegas, running my own consulting company through hundreds of network upgrades, then climbing into the corporate sysadmin chair.`;
+export const summary = `By day I'm a System Administrator at Mattson Technology in Fremont — automating the boring stuff (increasingly with AI in the loop), locking down endpoints across 5 countries, and keeping the team from drowning in repetitive tickets. Got here by way of five years in IT: starting on the wire in Vegas, running my own consulting company through hundreds of network upgrades, then climbing into the corporate sysadmin chair.`;
 
 // ── Numbers that hit harder than paragraphs ──────────────────
 export const stats: Stat[] = [
@@ -57,14 +57,24 @@ export const experience: Job[] = [
         detail: 'Windows Autopilot + Intune, department-specific configs pushed at first sign-in.',
       },
       {
+        label: 'Remote-access security overhaul',
+        body: "Found a company-wide remote-support tool where anyone on a free account could ride shared credentials and slip past single-user access — ripped it out and replaced it with a self-hosted system where every person gets their own logged, per-device access tied to their company login.",
+        detail: 'Decommissioned org-wide TeamViewer; self-hosted, AI-assisted Apache Guacamole with AD-integrated per-user access and full session logging.',
+      },
+      {
+        label: 'On-prem virtualization platform',
+        body: "Stood up an on-site server platform that lets engineering teams spin up their own tools — self-service capabilities they never had before — while keeping each environment walled off in its own network segment.",
+        detail: 'On-premise Proxmox VE built with Terraform + Ansible + AI-assisted automation, strict network segmentation.',
+      },
+      {
         label: 'Endpoint security, 5 countries',
         body: "Designed 50+ security policies in Intune that lock down work laptops and stop company data from leaking, applied across our offices in Taiwan, Japan, Korea, Mexico, and India.",
         detail: 'Replaced legacy Group Policy with modern Intune DLP rules.',
       },
       {
-        label: 'PowerShell automation',
-        body: "Wrote scripts that keep user accounts in sync between the cloud and on-premise login systems automatically — saves the IT team about 15 hours every week.",
-        detail: 'Microsoft Graph API + hybrid Entra ID ↔ on-prem Active Directory.',
+        label: 'PowerShell + AI automation',
+        body: "Wrote scripts that keep user accounts in sync between the cloud and on-premise login systems automatically — about 15 hours a week saved — and built an AI-assisted onboarding/offboarding flow that took new-hire and departure processing from 2 hours down to under 5 minutes, with zero errors since launch.",
+        detail: 'Microsoft Graph API + hybrid Entra ID ↔ on-prem AD; onboarding automation built with Claude, Cursor, and GPT.',
       },
       {
         label: 'Drive encryption + internal tooling',
@@ -125,17 +135,18 @@ export const experience: Job[] = [
 
 // ── Stack — grouped for quick scanning ───────────────────────
 export const stack: SkillGroup[] = [
-  { group: 'Cloud & identity',  items: ['Intune', 'Entra ID', 'Microsoft Graph API', 'Active Directory', 'Windows Autopilot'] },
+  { group: 'Cloud & identity',  items: ['Intune', 'Entra ID', 'Microsoft Graph API', 'Active Directory', 'Windows Autopilot', 'Conditional Access'] },
   { group: 'Network',           items: ['Cisco Catalyst 9000', 'Fortinet', 'Juniper', 'Ubiquiti', 'SonicWall'] },
-  { group: 'Scripting',         items: ['PowerShell', 'Ansible', 'Bash', 'Docker Compose'] },
+  { group: 'Automation & IaC',  items: ['PowerShell', 'Terraform', 'Ansible', 'Bash', 'Docker Compose'] },
+  { group: 'AI-assisted',       items: ['Claude', 'Cursor', 'GPT'] },
   { group: 'Self-hosted',       items: ['Proxmox VE', 'TrueNAS', 'Docker', 'Cloudflare', 'Twingate'] },
-  { group: 'Security',          items: ['BitLocker', 'LAPS', 'DLP', 'VLAN segmentation', 'Zero-trust access'] },
+  { group: 'Security',          items: ['BitLocker', 'LAPS', 'DLP', 'VLAN segmentation', 'Zero-trust access', 'Apache Guacamole'] },
 ];
 
 // ── Home lab — the meta moment ───────────────────────────────
 export const homelab = {
   title: 'Enterprise-grade home data center',
-  body: "Proxmox hypervisor running Ubuntu and Windows VMs, 10 GbE backbone with TrueNAS+ZFS storage, micro-segmented VLAN architecture on Unifi to keep IoT / cameras / servers off each other's networks. Twingate VPN for zero-trust admin access, Cloudflare reverse proxies for the public-facing sites, automated offsite replication to Backblaze. R&D sandbox too — I prototype open-source tools here and promote vetted ones into Mattson production. That's how Wiki.js replaced a licensed wiki SaaS.",
+  body: "Proxmox hypervisor running Ubuntu and Windows VMs, 10 GbE backbone with TrueNAS+ZFS storage, micro-segmented VLAN architecture on Unifi to keep IoT / cameras / servers off each other's networks. Twingate VPN for zero-trust admin access, Cloudflare reverse proxies fronting 6+ self-hosted production web apps (this site included) with verified SSL, automated offsite replication to Backblaze. I ship features here with AI-assisted development, and it doubles as an R&D sandbox — I prototype open-source tools and promote vetted ones into Mattson production. That's how Wiki.js replaced a licensed wiki SaaS.",
   punchline: "This site runs on it.",
 };
 
