@@ -5,11 +5,12 @@ name = "twitch-live"
 main = "src/index.js"
 compatibility_date = "2024-12-01"
 
-# Replace REPLACE_ME with the ID Cloudflare gives you after
-# `npx wrangler kv:namespace create TWITCH_LIVE_CACHE`
+# The live TWITCH_LIVE_CACHE namespace. Namespace IDs are public and
+# scoped to the account — Cloudflare documents them as such, and they
+# are useless without account credentials, so this belongs in git.
 [[kv_namespaces]]
 binding = "KV"
-id = "REPLACE_ME"
+id = "53bacc592c9048aaa77f59bcb9febca0"
 
 [[routes]]
 pattern   = "reneramirez.dev/api/twitch-live"
