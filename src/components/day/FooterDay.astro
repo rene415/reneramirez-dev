@@ -13,6 +13,18 @@ const year = new Date().getFullYear();
       <span>&copy; {year}</span>
     </div>
   </div>
+
+  <!-- Real links, not just for people: crawlers and agents need a path
+       from the homepage to the trust pages and the machine-readable
+       files, otherwise those pages are orphaned. -->
+  <nav class="site-links" aria-label="Site">
+    <a href="/about">About</a>
+    <a href="/contact">Contact</a>
+    <a href="/privacy">Privacy</a>
+    <a href="/llms.txt">llms.txt</a>
+    <a href="/sitemap.xml">Sitemap</a>
+  </nav>
+
   <p class="hint">
     There's a B-side. <span aria-hidden="true">&middot;</span>
     <span class="cue">.</span> click the dot.
@@ -43,6 +55,22 @@ const year = new Date().getFullYear();
   .brand-logo:hover { transform: rotate(-6deg) scale(1.05); }
   .meta { display: flex; gap: 1.25rem; flex-wrap: wrap; }
   .meta b { color: var(--fg); font-weight: normal; }
+
+  .site-links {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    font-family: 'VT323', monospace;
+    font-size: 0.95rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+  .site-links a {
+    color: var(--muted);
+    transition: color 0.2s ease;
+  }
+  .site-links a:hover { color: var(--accent); }
 
   .hint {
     margin-top: 2rem;

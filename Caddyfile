@@ -2,26 +2,120 @@
 :80 {
 	root * /srv
 	encode gzip zstd
-	file_server
 
-	# Long cache for hashed Astro assets
-	@hashed path /_astro/*
-	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	# Everything lives in one route{} block so directives run in the
+	# order written. Caddy otherwise applies its own directive ordering,
+	# which would run the Content-Type header for .md files before the
+	# rewrites that produce those .md paths.
+	route {
+		# ── Sensible defaults ──────────────────────────────────
+		# `Vary: Accept` is required by acceptmarkdown.com: the same URL
+		# returns HTML or Markdown depending on the request's Accept
+		# header, so any cache in front of us must key on it. Without
+		# it Cloudflare can hand an agent the cached HTML variant (or
+		# hand a browser the Markdown one) depending on which landed in
+		# the cache first.
+		header {
+			X-Content-Type-Options "nosniff"
+			Referrer-Policy "strict-origin-when-cross-origin"
+			Vary "Accept, Accept-Encoding"
+			-Server
+		}
 
-	# Short cache for HTML (so updates show quickly)
-	@html {
-		path *.html
-		path /
+		# Long cache for hashed Astro assets
+		@hashed path /_astro/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+
+		# Short cache for HTML (so updates show quickly)
+		@html {
+			path *.html
+			path /
+		}
+		header @html Cache-Control "public, max-age=300, must-revalidate"
+
+		# The agent-facing files carry no Cache-Control of their own, so
+		# Cloudflare falls back to a 4-hour default for these extensions
+		# — long enough that a stale copy of one survives a deploy and an
+		# agent reads yesterday's answer. Pin them to the same short TTL
+		# as the HTML they describe.
+		@agentfiles {
+			path /robots.txt /sitemap.xml /llms.txt
+			path *.md
+		}
+		header @agentfiles Cache-Control "public, max-age=300, must-revalidate"
+
+		# One canonical form per page: no trailing slash. The canonical
+		# link, the sitemap and llms.txt all use /about, so /about/ is
+		# normalised here rather than being a second live URL. "^/(.+)/$"
+		# cannot match "/" itself, so the homepage is unaffected.
+		@trailing path_regexp trail ^/(.+)/$
+		redir @trailing /{re.trail.1} 308
+
+		# ── Markdown content negotiation (acceptmarkdown.com) ──
+		# Each matcher includes a `file` check, so a request only gets
+		# rewritten when the Markdown twin actually exists on disk.
+		# Without that check, `Accept: text/markdown` on an image or a
+		# stylesheet would rewrite to a nonexistent .md and 404 a file
+		# that is really there.
+
+		# "/" -> /index.md
+		@md_root {
+			header Accept *text/markdown*
+			path /
+			file /index.md
+		}
+		rewrite @md_root /index.md
+
+		# "/about" -> /about.md
+		@md_page {
+			header Accept *text/markdown*
+			file {path}.md
+		}
+		rewrite @md_page {path}.md
+
+		# caddy:alpine ships no /etc/mime.types, so .md would otherwise
+		# be served as application/octet-stream.
+		@mdfile path *.md
+		header @mdfile Content-Type "text/markdown; charset=utf-8"
+
+		# llms.txt is Markdown by convention (llmstxt.org).
+		@llms path /llms.txt
+		header @llms Content-Type "text/markdown; charset=utf-8"
+
+		# Pretty URLs. Note there is deliberately NO /404.html fallback
+		# here: a fallback makes every unknown path return HTTP 200 with
+		# the app shell — a soft 404 — which tells agents that every path
+		# they probe exists. Unmatched paths instead fall through to
+		# file_server's real 404 and into handle_errors below.
+		try_files {path} {path}/ {path}.html
+		file_server
 	}
-	header @html Cache-Control "public, max-age=300, must-revalidate"
 
-	# Sensible defaults
-	header {
-		X-Content-Type-Options "nosniff"
-		Referrer-Policy "strict-origin-when-cross-origin"
-		-Server
+	# ── Real 404s ──────────────────────────────────────────────
+	# `file_server { status 404 }` is what actually preserves the status
+	# code; serving the error page without it returns 200 again.
+	handle_errors {
+		@notfound expression {err.status_code} == 404
+		handle @notfound {
+			@wants_md header Accept *text/markdown*
+			handle @wants_md {
+				rewrite * /404.md
+				header Content-Type "text/markdown; charset=utf-8"
+				header Vary "Accept, Accept-Encoding"
+				file_server {
+					status 404
+				}
+			}
+			handle {
+				rewrite * /404.html
+				header Vary "Accept, Accept-Encoding"
+				file_server {
+					status 404
+				}
+			}
+		}
+		handle {
+			respond "{err.status_code} {err.status_text}" {err.status_code}
+		}
 	}
-
-	# Pretty URLs + 404 fallback
-	try_files {path} {path}/ /404.html
 }

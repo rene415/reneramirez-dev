@@ -1,0 +1,141 @@
+---
+// Shared shell for the trust-anchor pages (/about, /contact, /privacy).
+// Renders the same structured content the .md twins render, using the
+// existing day-mode design tokens so these pages sit inside the site's
+// visual language rather than beside it.
+import BaseLayout from './BaseLayout.astro';
+import type { Page } from '../data/pages';
+import { pageGraph } from '../lib/schema';
+import { site } from '../data/site';
+
+interface Props {
+  page: Page;
+}
+
+const { page } = Astro.props;
+const path = `/${page.slug}`;
+const webPageSchema = pageGraph({
+  path,
+  name: page.title,
+  description: page.description,
+  updated: page.updated,
+});
+---
+
+<BaseLayout
+  title={`${page.title} — ${site.personName}`}
+  description={page.description}
+  path={path}
+  ogType="website"
+  extraSchema={webPageSchema}
+>
+  <main class="doc">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a href="/">← {site.personName}</a>
+    </nav>
+
+    <header class="head">
+      <h1>{page.title}</h1>
+      <p class="lede">{page.lede}</p>
+    </header>
+
+    {
+      page.sections.map((section) => (
+        <section class="block">
+          <h2>{section.heading}</h2>
+          {section.body.map((paragraph) => <p>{paragraph}</p>)}
+        </section>
+      ))
+    }
+
+    <footer class="foot">
+      <p>Last updated {page.updated}.</p>
+      <p>
+        This page is also available as Markdown at
+        <a href={`${path}.md`}>{path}.md</a>, or by sending
+        <code>Accept: text/markdown</code> to <code>{path}</code>.
+      </p>
+      <p class="links">
+        <a href="/">Home</a> · <a href="/about">About</a> ·
+        <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> ·
+        <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a>
+      </p>
+    </footer>
+  </main>
+</BaseLayout>
+
+<style>
+  .doc {
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 5rem;
+  }
+
+  .crumb {
+    font-family: 'VT323', monospace;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 3rem;
+  }
+  .crumb a:hover { color: var(--accent); }
+
+  .head { margin-bottom: 3rem; }
+
+  h1 {
+    font-family: 'IBM Plex Serif', Georgia, serif;
+    font-size: clamp(2rem, 6vw, 3.25rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .lede {
+    margin-top: 1.25rem;
+    font-size: 1.125rem;
+    line-height: 1.65;
+    color: var(--muted);
+    max-width: 40ch;
+  }
+
+  .block {
+    padding-top: 2.5rem;
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .block h2 {
+    font-family: 'IBM Plex Serif', Georgia, serif;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-bottom: 1rem;
+  }
+
+  .block p {
+    line-height: 1.75;
+    margin-bottom: 1.1rem;
+    color: var(--fg);
+  }
+  .block p:last-child { margin-bottom: 0; }
+
+  .block a,
+  .foot a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .foot {
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .foot p { margin-bottom: 0.6rem; line-height: 1.6; }
+  .foot code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8125rem;
+  }
+  .links { margin-top: 1rem; }
+</style>
