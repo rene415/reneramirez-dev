@@ -1,15 +1,31 @@
 ---
 import '../styles/global.css';
+import { site, absolute } from '../data/site';
+import { identityGraph } from '../lib/schema';
+import { markdownTwin } from '../lib/routes';
 
 interface Props {
   title?: string;
   description?: string;
+  /** Site-root-relative path of this page, e.g. '/about'. */
+  path?: string;
+  /** OpenGraph type — 'website' for pages, 'profile' for the homepage. */
+  ogType?: string;
+  /** Optional extra JSON-LD node emitted alongside the identity graph. */
+  extraSchema?: unknown;
 }
 
 const {
   title = 'Rene Ramirez',
-  description = 'Rene Ramirez. Personal site — projects, music, photography.',
+  description = site.description,
+  path = '/',
+  ogType = 'website',
+  extraSchema,
 } = Astro.props;
+
+const canonical = absolute(path);
+const ogImage = absolute(site.ogImage);
+const mdTwin = markdownTwin(path);
 ---
 <!doctype html>
 <html lang="en">
@@ -18,7 +34,34 @@ const {
     <title>{title}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="robots" content="noindex" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+
+    <!-- Entity resolution + attribution signals. Agents use the
+         canonical URL to dedupe, og:* to render a card, and the
+         JSON-LD below to resolve who actually runs this site. -->
+    <link rel="canonical" href={canonical} />
+
+    <!-- The Markdown twin of this page. Caddy also serves it from the
+         same URL under `Accept: text/markdown` (acceptmarkdown.com). -->
+    <link rel="alternate" type="text/markdown" href={absolute(mdTwin)} />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content={String(site.ogImageWidth)} />
+    <meta property="og:image:height" content={String(site.ogImageHeight)} />
+    <meta property="og:image:alt" content={`${site.personName} — ${site.jobTitle}`} />
+    <meta property="og:locale" content="en_US" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <meta name="author" content={site.personName} />
     <meta name="theme-color" content="#f4efe5" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#08041a" media="(prefers-color-scheme: dark)" />
 
@@ -36,6 +79,19 @@ const {
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(identityGraph())}
+    />
+    {
+      extraSchema && (
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify(extraSchema)}
+        />
+      )
+    }
   </head>
   <body data-mode="day">
     <slot />

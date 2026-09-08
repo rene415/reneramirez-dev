@@ -1,0 +1,19 @@
+# Keep the build context lean and hermetic: the image runs its own
+# npm install, so copying the host node_modules in would overwrite it
+# with whatever happens to be on the build machine.
+node_modules
+dist
+.astro
+.git
+.github
+.claude
+test
+scripts
+docs
+npm-debug.log*
+*.md
+!public/**/*.md
+
+# Music is bind-mounted at runtime (see docker-compose.yml), so baking
+# it into the image just doubles the image size for nothing.
+public/music
