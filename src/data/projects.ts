@@ -44,7 +44,18 @@ export const projects: Project[] = [
     blurb:
       'Poker companion app for the table. Self-hosted container, git-deployed behind Cloudflare.',
   },
-  // Reserved slots — fill them in when sites are ready. Just replace
-  // `placeholder: true` with the same shape as the first entry.
-  { id: 'placeholder-4', placeholder: true },
+  {
+    id: 'lions-den-customs',
+    name: "Lion's Den Customs",
+    role: 'Design · dev · hosting',
+    year: '2026 — ongoing',
+    // NOTE: url and displayUrl intentionally differ. The build is staged on
+    // my infra at lionsden.reneramirez.dev (iframe src + every link), but the
+    // URL bar shows the domain it launches on. Swap displayUrl's twin into
+    // `url` once lionsdencustoms.com cuts over.
+    url: 'https://lionsden.reneramirez.dev',
+    displayUrl: 'lionsdencustoms.com',
+    blurb:
+      'Harley-Davidson service shop in San Bruno. Temporary holding page on a self-hosted container while the full site is built.',
+  },
 ];
